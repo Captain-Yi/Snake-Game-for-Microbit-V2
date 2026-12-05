@@ -1,6 +1,17 @@
 # -*- coding: utf-8 -*-
-# Copyright (c) 2026 TANG Jiayi, JIANG Nan, LIU Siyan, ZHOU Chengcheng
-# Licensed under the GNU General Public License v3.0 (GPL-3.0)
+# Snake Game for micro:bit v2
+# Copyright (C) 2026 TANG Jiayi, JIANG Nan, LIU Siyan, ZHOU Chengcheng
+#
+# This file is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, version 3 of the License.
+#
+# It is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE. See the GNU General Public License for details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """Build a flashable copy of the game.
 
@@ -65,7 +76,10 @@ def main():
         if args.plain:
             out = src
         elif name == 'main.py':
-            # main.py is ours: strip, then shorten every name we own
+            # main.py is ours: strip, then shorten every name we own.
+            # The map is built from the ORIGINAL text on purpose: the renamer
+            # must see keywords such as `pin=` in their real context, or the
+            # music calls would lose their argument name.
             out = bf.rename(bf.strip_text(src),
                             bf.build_rename_map({'main': src}, modules=['main']))
         else:
