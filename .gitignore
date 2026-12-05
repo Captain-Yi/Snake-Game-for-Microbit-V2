@@ -1,0 +1,22 @@
+# Byte-compiled files and build output
+__pycache__/
+*.pyc
+
+# Generated flashable copy (rebuild with: python3 tools/build.py)
+dist/
+
+# Local per-board calibration (only the example is tracked)
+calib.py
+
+# Old per-board layout kept only on my machine
+_legacy/
+
+# Work files from this cleanup
+_tr/
+.venv-render/
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

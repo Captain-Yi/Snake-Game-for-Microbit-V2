@@ -1,0 +1,6 @@
+# Keep the files as they are in the repository (LF) on every platform:
+# the micro:bit reads them without caring, but diff noise on Windows is real.
+* text=auto eol=lf
+
+# Binary-ish assets
+*.png binary
