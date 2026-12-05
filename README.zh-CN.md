@@ -12,6 +12,10 @@
 整个游戏跑在一个协作式主循环里（没有线程，也没有 `sleep()`），所以倒计时、
 食物闪烁和提示音同时进行时，摇杆依然随时响应。
 
+[![观看演示](https://i.ytimg.com/vi/wsjEH_T6nhI/hqdefault.jpg)](https://youtu.be/wsjEH_T6nhI)
+
+*演示视频：游戏在真机上跑起来的样子——两块 OLED、连击音效和结算画面。*
+
 ![游戏状态](docs/fsm.png)
 
 ---

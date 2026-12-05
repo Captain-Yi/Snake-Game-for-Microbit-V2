@@ -14,6 +14,11 @@ The whole game runs in a single cooperative loop (no threads, no `sleep()`),
 so the stick keeps answering while the countdown, the blinking food and the
 sound are all running at the same time.
 
+[![Watch the demo](https://i.ytimg.com/vi/wsjEH_T6nhI/hqdefault.jpg)](https://youtu.be/wsjEH_T6nhI)
+
+*Demo video: the game running on the hardware — both OLED panels, the combo
+sound and the result screen.*
+
 ![game states](docs/fsm.png)
 
 ---
