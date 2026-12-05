@@ -162,24 +162,27 @@ YF = 1        # 1 = Y 轴反向
 
 ```
 .
-├── src/
-│   ├── main.py            游戏本体（单循环，无 sleep）
-│   ├── ssd1306.py         单块屏的最小 I2C 驱动
-│   ├── ssd1306_text.py    在驱动上加 5 × 5 点阵文字
-│   └── calib.example.py   每块板校准文件的模板
-├── tools/
-│   ├── build.py           构建可烧录副本到 dist/
-│   ├── build_flash.py     去注释 + 缩短标识符
-│   └── calibrate/         摇杆测量工具（传到板子上用）
-├── docs/
-│   ├── CALIBRATION.md     怎么量一块板
-│   └── fsm.png            状态机图
-├── dist/                  tools/build.py 生成（不入库）
-├── .github/               Issue 与 PR 模板
-├── CONTRIBUTING.md
-├── LICENSE
-├── README.md
-└── README.zh-CN.md
+├── src/                     跑在 micro:bit 上的代码
+│   ├── main.py              游戏本体 —— 单循环、无 sleep()
+│   ├── ssd1306.py           单块 OLED 的最小 I2C 驱动
+│   ├── ssd1306_text.py      在驱动上加 5 × 5 点阵文字
+│   └── calib.example.py     每块板的摇杆中值；复制成 calib.py 再改
+├── tools/                   跑在电脑上的代码（calibrate/ 除外）
+│   ├── build.py             生成去注释、改名的副本到 dist/
+│   ├── build_flash.py       它调用的去注释与缩短标识符模块
+│   └── calibrate/           摇杆测量工具 —— 烧到板子上跑，不是游戏
+│       ├── main.py          两块屏显示实时位置、量程与中值
+│       ├── ssd1306.py       与 src/ 相同，放这里是为了单独可用
+│       └── ssd1306_text.py  与 src/ 相同的文字模块
+├── docs/                    背景材料
+│   ├── CALIBRATION.md       一步步量板子、填 calib.py
+│   └── fsm.png              七个状态的状态机图
+├── dist/                    tools/build.py 的产物 —— 生成物，不入库
+├── .github/                 Issue 与 PR 模板
+├── CONTRIBUTING.md          怎么报 bug、怎么提改动
+├── LICENSE                  MIT
+├── README.md                英文版（本文件）
+└── README.zh-CN.md          中文版
 ```
 
 ## 构建可烧录副本
