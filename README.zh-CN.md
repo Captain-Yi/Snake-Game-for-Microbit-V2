@@ -109,30 +109,92 @@
 
 ## 快速上手
 
-1. 若还没装，先刷 micro:bit v2 的 MicroPython 固件：
-   <https://microbit.org/get-started/first-steps/set-up/>。
-2. 把 micro:bit 插到 GamePad 板上，接好两块 OLED。
-3. 把 `src/` 里三个文件传到板子上——可以用
-   [micro:bit Python 编辑器](https://python.microbit.org)拖拽，也可以用 `mpremote`：
+从一块空的 micro:bit 开始，到游戏在板子上跑起来为止。每一步都依赖上一步。
 
-   ```bash
-   mpremote cp src/main.py src/ssd1306.py src/ssd1306_text.py :
-   mpremote reset
-   ```
+### 需要准备什么
 
-   三个文件必须放在同一目录，因为 `main.py` 会导入另外两个。
-4. 板子会放一小段开机音，然后停在首屏。
+- **micro:bit v2** —— v1 只有 16 kB RAM，跑不了这个游戏
+- 带摇杆和方向键的 **GamePad 扩展板**
+- **两块 SSD1306 128 × 64 OLED 屏**（I2C，地址 `0x3C` 与 `0x3D`）
+- 2 节 AAA 电池装在电池盒里，或者 USB 供电
+- 一根 USB **数据线**（只能充电的线插上不会出现盘符）
+- 电脑上装 Python 3 和 `mpremote`：`pip install mpremote`
 
-`src/main.py` 是带注释的可读版本，读代码、改代码都用它。要往板子上放，也可以
-用下面说的更小的构建产物。
+### 1. 给板子装 MicroPython
+
+新 micro:bit 出厂是 MakeCode 固件，不能直接执行 `.py` 文件。到
+<https://micropython.org/download/MICROBIT/> 下载 **micro:bit v2** 的固件，把
+`.hex` 拖到 `MICROBIT` 盘上，等板子重启。重启后盘里是空的，这是正常的。
+
+```bash
+mpremote            # 能列出板子就说明 MicroPython 在跑；没有任何输出就是没装好
+```
+
+### 2. 接好硬件
+
+把 micro:bit 金手指插进 GamePad 的边缘接口，LED 点阵朝自己；两块屏插到
+I2C 接口上；最后接电源。两块屏共用 SDA = P19、SCL = P20，只有地址不同，
+详见 [引脚分配](#引脚分配)。
+
+### 3. 把游戏拷到板子上
+
+板子上电后执行的是 `main.py`，而它按**文件名**导入另外两个驱动，所以三个
+文件必须都放在板子文件系统的**根目录**，且名字必须完全一致：
+
+| 仓库里的文件 | 板子上的名字 | 说明 |
+| --- | --- | --- |
+| `src/main.py` | `main.py` | 可读版游戏本体 |
+| `src/ssd1306.py` | `ssd1306.py` | I2C 驱动 —— 游戏和测量工具都要用 |
+| `src/ssd1306_text.py` | `ssd1306_text.py` | 5 × 5 文字 —— 游戏和测量工具都要用 |
+| `src/calib.example.py` | `calib.py` | 可选，按板子填数值，见 [摇杆校准](#摇杆校准) |
+| `tools/calibrate/*.py` | 同上三个名字 | 测量工具，会覆盖游戏 |
+| `dist/*.py` | 同上三个名字 | 精简版，会覆盖可读版 |
+
+```bash
+pip install mpremote                    # 只需装一次
+mpremote cp src/main.py :main.py
+mpremote cp src/ssd1306.py :ssd1306.py
+mpremote cp src/ssd1306_text.py :ssd1306_text.py
+mpremote reset
+```
+
+把这三个文件直接拖到 `MICROBIT` 盘上，效果一样。
+
+**应该看到什么：** 一声短促的开机音，A 屏出现主菜单，B 屏是计分面板。推一下
+摇杆往上就能开始单人局。
+
+> 板子上永远只有一个 `main.py`。游戏、测量工具、精简版都用这个名字，所以
+> 拷其中一个就会覆盖另一个。
 
 ## 摇杆校准
 
-每块 GamePad 的摇杆中值都不一样，有些板子的某个轴还是反的。游戏默认用**模拟量
-区间中点**（`512`）加 `70` 的死区，对多数板子够用。
+每块 GamePad 的摇杆静止值都略有不同，有些板子的某个轴还是反的。与其按板子
+出两份固件，游戏统一从模拟量中点 `512` 出发、死区 `70`——对大多数板子已经够
+用：开发时用的两块板静止在 `493 / 523` 和 `529 / 530`，都落在死区之内。
 
-如果松手时蛇自己漂移，或者某个方向反了，量一下你的板子，把数字写进与 `main.py`
-同目录的 `calib.py`：
+出现下面两种情况时才需要量一块板：
+
+- 手没碰摇杆，蛇自己会漂
+- 方向是反的（推上显示 `DOWN`、推左显示 `RIGHT`）
+
+### 运行测量工具
+
+工具和游戏用同样的三个文件名，所以「安装」就是把它覆盖上去：
+
+```bash
+mpremote cp tools/calibrate/main.py :main.py
+mpremote cp tools/calibrate/ssd1306.py :ssd1306.py
+mpremote cp tools/calibrate/ssd1306_text.py :ssd1306_text.py
+mpremote reset
+```
+
+1. 前 3 秒 B 屏显示 `1 KEEP STILL`，手离开摇杆。
+2. 之后显示 `2 PUSH ROUND`：把摇杆慢慢推满一整圈，让工具看到量程的各个角。
+3. A 屏画一个跟着摇杆走的十字；B 屏显示实时的中值和两个方向的量程。
+4. 在第二阶段按 **DOWN** 冻结数字（`X-CTR`、`Y-CTR` 和两个量程），同时会
+   打印到串口。再按一次 **DOWN** 继续，按 **UP** 从头量一遍。
+
+### 填写 calib.py
 
 ```bash
 cp src/calib.example.py calib.py     # 然后改这五个值
@@ -140,23 +202,23 @@ cp src/calib.example.py calib.py     # 然后改这五个值
 
 ```python
 # calib.py
-XC = 529      # 实测 X 中值
-YC = 530      # 实测 Y 中值
-DEAD = 70     # 小于这个偏移量当作没动
-XF = 0        # 1 = X 轴反向
+XC = 529      # X 中值 —— 工具上的 X-CTR
+YC = 530      # Y 中值 —— 工具上的 Y-CTR
+DEAD = 70     # 小于这个偏移量就当没动
+XF = 0        # 1 = X 轴反向（十字走反方向）
 YF = 1        # 1 = Y 轴反向
 ```
 
-有 `calib.py` 时 `src/main.py` 会自动读入，没有就静默用默认值——同一份源码在任何
-板子上都能跑。
+和游戏一起传到板子上：
 
-测量工具就在仓库里：把 `tools/calibrate/` 里三个文件传到板子上，按
-[校准指南](docs/CALIBRATION.md) 操作。A 屏画跟随摇杆的十字；B 屏显示实时读数、
-实测中值与量程，抄下来后按 **下** 冻结数字。
+```bash
+mpremote cp calib.py :calib.py
+mpremote cp src/main.py :main.py
+mpremote reset
+```
 
-步骤摘要：板子静置 3 秒（**别碰摇杆**）→ 把摇杆推满四个方向画一圈 → 按 **下**
-冻结 → 抄下 `X-CTR` / `Y-CTR` → 填进 `calib.py`。若推上时十字往下走，说明这块板
-的 Y 轴是反的（工具里 `FLIP_Y = 1` 就是为这种板子写的）。
+`main.py` 用 `try` 导入 `calib`，文件不存在时静默保留默认值，所以同一份
+源码在没校准的板子上也能跑。
 
 ## 仓库结构
 
@@ -187,18 +249,25 @@ YF = 1        # 1 = Y 轴反向
 
 ## 构建可烧录副本
 
-micro:bit 的可用文件空间很小，MicroPython 又要把源码编译成字节码放进 RAM，所以
-值得留一份去掉注释的副本：
+可读源码约 70 KB，精简版约 12 KB，板子上的空间会宽松很多，日常留在板子上的
+就是精简版。
 
 ```bash
 python3 tools/build.py
 ```
 
-它写出 `dist/main.py`、`dist/ssd1306.py`、`dist/ssd1306_text.py`（合计约 12 KB，
-而源码约 70 KB），把这三个文件传到板子上即可。每个产物都会先编译一遍再落盘，
-所以压缩出问题会卡在构建这一步，而不是卡在板子上。
+脚本会去注释、缩短标识符，并且先编译每个产物再落盘——所以压缩出问题会在电脑
+上报错，而不是在板子上崩。产物是 `dist/main.py`、`dist/ssd1306.py` 和
+`dist/ssd1306_text.py`，还是同样三个名字：
 
-加 `--plain` 则只复制、不压缩。
+```bash
+mpremote cp dist/main.py :main.py
+mpremote cp dist/ssd1306.py :ssd1306.py
+mpremote cp dist/ssd1306_text.py :ssd1306_text.py
+mpremote reset
+```
+
+加 `--plain` 则只去注释、不缩短标识符。
 
 ## 可调参数
 

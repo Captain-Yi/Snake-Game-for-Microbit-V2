@@ -120,35 +120,102 @@ the board returns to the menu.
 
 ## Getting started
 
-1. Install the micro:bit MicroPython firmware (v2) if you have not already:
-   <https://microbit.org/get-started/first-steps/set-up/>.
-2. Connect the micro:bit to the GamePad board and the two OLED panels.
-3. Copy the three files in `src/` to the board — either with the
-   [micro:bit Python editor](https://python.microbit.org) (drag and drop), or
-   with `mpremote`:
+This walkthrough starts at a bare micro:bit and ends with the game running on
+the board. Each step assumes the one before it.
 
-   ```bash
-   mpremote cp src/main.py src/ssd1306.py src/ssd1306_text.py :
-   mpremote reset
-   ```
+### What you need
 
-   All three files must sit in the same folder, because `main.py` imports the
-   other two.
-4. The board plays a short boot jingle and shows the boot screen.
+- a **micro:bit v2** — a v1 has 16 kB of RAM and will not run this
+- the **GamePad expansion board** with the analogue stick and the D-pad
+- **two SSD1306 128 × 64 OLED panels** (I2C, addresses `0x3C` and `0x3D`)
+- 2 × AAA cells in the holder, or USB power
+- a USB **data** cable — charge-only cables show no drive
+- Python 3 and `mpremote` on the computer: `pip install mpremote`
 
-`src/main.py` is the readable version, with comments — that is the file to
-read or to change. For the board itself you can also use the smaller build
-described below.
+### 1. Put MicroPython on the board
+
+A new micro:bit runs MakeCode firmware and cannot execute `.py` files. Take the
+**micro:bit v2** build from <https://micropython.org/download/MICROBIT/>, drag
+the `.hex` file onto the `MICROBIT` drive and wait for the board to restart.
+The drive will look empty afterwards — that is normal.
+
+```bash
+mpremote            # prints the board; silence means MicroPython is not running
+```
+
+### 2. Connect the hardware
+
+Push the micro:bit into the GamePad edge connector with the LED matrix facing
+you, plug both panels into the I2C header and connect power. The two panels
+share SDA = P19 and SCL = P20 and differ only in address; see
+[Pin map](#pin-map).
+
+### 3. Copy the game onto the board
+
+The board runs `main.py` when it boots, and that file imports the two drivers
+**by name**. All three files must therefore sit in the root of the board's
+filesystem with exactly these names:
+
+| File in this repository | Name on the board | Notes |
+| --- | --- | --- |
+| `src/main.py` | `main.py` | the readable game |
+| `src/ssd1306.py` | `ssd1306.py` | I2C driver — used by the game and the tool |
+| `src/ssd1306_text.py` | `ssd1306_text.py` | 5 × 5 text — used by the game and the tool |
+| `src/calib.example.py` | `calib.py` | optional per-board values, see [Calibration](#calibration) |
+| `tools/calibrate/*.py` | the same three names | measuring tool; replaces the game |
+| `dist/*.py` | the same three names | trimmed build; replaces the readable copy |
+
+```bash
+pip install mpremote                    # once
+mpremote cp src/main.py :main.py
+mpremote cp src/ssd1306.py :ssd1306.py
+mpremote cp src/ssd1306_text.py :ssd1306_text.py
+mpremote reset
+```
+
+Dragging the same three files onto the `MICROBIT` drive does the same thing.
+
+**What you should see:** a short boot jingle, the menu on screen A and the score
+panel on screen B. Push the stick up to start a single-player game.
+
+> There is only ever one `main.py` on the board. The game, the measuring tool
+> and the trimmed build share that filename, so copying one replaces the other.
 
 ## Calibration
 
-Every GamePad stick rests at a slightly different value and some boards have
-an inverted axis. The game therefore ships with the **middle of the analogue
-range** (`512`) and a dead zone of `70`, which is good enough for most boards.
+The stick on every GamePad rests at a slightly different value, and some boards
+read one axis backwards. Instead of shipping a build per board, the game starts
+from the middle of the analogue range (`512`) with a dead zone of `70`, which is
+close enough for most sticks: the two boards used during development rested at
+`493 / 523` and `529 / 530`, both well inside the dead zone.
 
-If the snake drifts while you are not touching the stick, or if a direction is
-reversed, measure your board and drop the numbers into a `calib.py` next to
-`main.py`:
+Measure a board when
+
+- the snake drifts while you are not touching the stick, or
+- a direction is reversed (`UP` shows up as `DOWN`, `LEFT` as `RIGHT`).
+
+### Running the measuring tool
+
+The tool uses the same three filenames as the game, so copying it over is the
+whole installation:
+
+```bash
+mpremote cp tools/calibrate/main.py :main.py
+mpremote cp tools/calibrate/ssd1306.py :ssd1306.py
+mpremote cp tools/calibrate/ssd1306_text.py :ssd1306_text.py
+mpremote reset
+```
+
+1. The first 3 s show `1 KEEP STILL` on screen B — take your hands off.
+2. Then `2 PUSH ROUND`: push the stick slowly around a full circle, so the tool
+   sees every corner of its range.
+3. Screen A draws a cross that follows the stick; screen B shows the live
+   middle and both ranges.
+4. Press **DOWN** in phase 2 to freeze the numbers (`X-CTR`, `Y-CTR` and the two
+   ranges) — they are printed over serial as well. **DOWN** again resumes,
+   **UP** measures from the start.
+
+### Filling in calib.py
 
 ```bash
 cp src/calib.example.py calib.py     # then edit the five values
@@ -156,21 +223,23 @@ cp src/calib.example.py calib.py     # then edit the five values
 
 ```python
 # calib.py
-XC = 529      # measured X centre
-YC = 530      # measured Y centre
+XC = 529      # X centre - X-CTR from the tool
+YC = 530      # Y centre - Y-CTR from the tool
 DEAD = 70     # ignore offsets smaller than this
-XF = 0        # 1 = X axis is reversed
-YF = 1        # 1 = Y axis is reversed
+XF = 0        # 1 = X axis reversed (the cross moves the wrong way)
+YF = 1        # 1 = Y axis reversed
 ```
 
-`src/main.py` picks the file up if it exists and silently keeps the defaults
-if it does not, so the same source runs on any board.
+Send it together with the game:
 
-The measuring tool is included: copy the three files in `tools/calibrate/` to
-the board and follow [docs/CALIBRATION.md](docs/CALIBRATION.md). Screen A
-draws a cross that follows the stick; screen B prints the live reading, the
-measured centre and the range, so you can write the numbers down and press
-**DOWN** to freeze them.
+```bash
+mpremote cp calib.py :calib.py
+mpremote cp src/main.py :main.py
+mpremote reset
+```
+
+`main.py` imports `calib` inside a `try` and silently keeps the defaults when
+the file is missing, so the same source still runs on an uncalibrated board.
 
 ## Repository layout
 
@@ -201,19 +270,27 @@ measured centre and the range, so you can write the numbers down and press
 
 ## Building a flashable copy
 
-The micro:bit has little free file space and MicroPython compiles source to
-bytecode in RAM, so a comment-free copy is worth having:
+The readable source is about 70 KB; the trimmed build is about 12 KB, which
+leaves noticeably more room on the board and is what you would keep there day
+to day.
 
 ```bash
 python3 tools/build.py
 ```
 
-This writes `dist/main.py`, `dist/ssd1306.py` and `dist/ssd1306_text.py`
-(about 12 KB in total instead of 70 KB of source), then copy those three files
-to the board. Every output file is compiled before it is written, so a broken
-squeeze fails the build instead of the board.
+The script strips comments, shortens identifiers and compiles every output
+before writing it, so a broken squeeze fails on the computer instead of on the
+board. It writes `dist/main.py`, `dist/ssd1306.py` and `dist/ssd1306_text.py`
+— the same three names again:
 
-Add `--plain` to copy the files without squeezing them.
+```bash
+mpremote cp dist/main.py :main.py
+mpremote cp dist/ssd1306.py :ssd1306.py
+mpremote cp dist/ssd1306_text.py :ssd1306_text.py
+mpremote reset
+```
+
+Add `--plain` to strip comments without shortening identifiers.
 
 ## Tuning the game
 
