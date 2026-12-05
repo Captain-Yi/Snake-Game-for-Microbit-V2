@@ -4,7 +4,7 @@
 
 [![MicroPython](https://img.shields.io/badge/MicroPython-v2-blue.svg)](https://micropython.org)
 [![micro:bit v2](https://img.shields.io/badge/micro%3Abit-v2-green.svg)](https://microbit.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: GPLv3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 A two-player Snake game for the **micro:bit v2** with a **GamePad expansion
 board** and **two SSD1306 OLED displays**: one screen for the playfield, one
@@ -297,7 +297,7 @@ the file is missing, so the same source still runs on an uncalibrated board.
 ├── dist/                    output of tools/build.py — generated, not tracked
 ├── .github/                 issue and pull request templates
 ├── CONTRIBUTING.md          how to report a bug or propose a change
-├── LICENSE                  MIT
+├── LICENSE                  GPL-3.0
 ├── README.md                English (this file)
 └── README.zh-CN.md          Chinese translation
 ```
@@ -370,4 +370,22 @@ nothing blocks the loop.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Copyright (C) 2026 TANG Jiayi, JIANG Nan, LIU Siyan, ZHOU Chengcheng.
+
+This project is free software under the **GNU General Public License v3.0**
+(GPL-3.0). The full text is in [LICENSE](LICENSE).
+
+What that means in practice:
+
+- **You can** run it, read it, change it and share it, commercial use included.
+- **If you share a modified version**, it has to stay under the GPL, and its
+  source has to be available to whoever receives it. Shipping a board with a
+  modified copy on it counts as sharing.
+- **Using it yourself** - on your own board, at home or in a classroom - asks
+  nothing of you: no registration, no fee, no obligation to publish anything.
+- **No warranty**: the game is provided as is, and the authors are not liable
+  for anything it does.
+
+The two OLED drivers and the build scripts carry the same licence, so
+improvements to them stay open for the next person with a micro:bit and a
+GamePad.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 TANG Jiayi, JIANG Nan, LIU Siyan, ZHOU Chengcheng
+# Licensed under the GNU General Public License v3.0 (GPL-3.0)
+
 # I2C LCD library for the micro:bit
 # Thanks to adafruit_Python_SSD1306 library by Dmitrii (dmitryelj@gmail.com)
 # Thanks to lopyi2c.py

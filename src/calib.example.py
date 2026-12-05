@@ -1,3 +1,6 @@
+# Copyright (c) 2026 TANG Jiayi, JIANG Nan, LIU Siyan, ZHOU Chengcheng
+# Licensed under the GNU General Public License v3.0 (GPL-3.0)
+
 # Example per-board calibration file.
 #
 # Copy this file to calib.py in the same folder as main.py, then change the

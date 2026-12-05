@@ -4,7 +4,7 @@
 
 [![MicroPython](https://img.shields.io/badge/MicroPython-v2-blue.svg)](https://micropython.org)
 [![micro:bit v2](https://img.shields.io/badge/micro%3Abit-v2-green.svg)](https://microbit.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: GPLv3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 面向 **micro:bit v2** 的双人贪吃蛇：一块 **GamePad 扩展板**加**两块 SSD1306 OLED**
 ——一块画棋盘，一块显示分数、计时与连击。
@@ -273,7 +273,7 @@ mpremote reset
 ├── dist/                    tools/build.py 的产物 —— 生成物，不入库
 ├── .github/                 Issue 与 PR 模板
 ├── CONTRIBUTING.md          怎么报 bug、怎么提改动
-├── LICENSE                  MIT
+├── LICENSE                  GPL-3.0
 ├── README.md                英文版（本文件）
 └── README.zh-CN.md          中文版
 ```
@@ -339,4 +339,18 @@ mpremote reset
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。
+Copyright (C) 2026 TANG Jiayi, JIANG Nan, LIU Siyan, ZHOU Chengcheng。
+
+本项目是自由软件，采用 **GNU 通用公共许可证第三版**（GPL-3.0），完整条文见
+[LICENSE](LICENSE)。
+
+具体来说：
+
+- **可以**：运行、阅读、修改、再分发，商用也可以。
+- **分发修改版**：必须继续用 GPL 授权，并且要让拿到的人能取到源码；把改过的
+  版本刷进板子再送人，也算分发。
+- **自己用**：在家里或教室里自己玩、自己改，没有任何要求——不用登记、不用付费、
+  也不用公开任何东西。
+- **无担保**：程序按现状提供，作者不对运行结果负责。
+
+两块屏的驱动和构建脚本同样适用这份许可，所以别人对它们的改进也会继续公开。

@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 TANG Jiayi, JIANG Nan, LIU Siyan, ZHOU Chengcheng
+# Licensed under the GNU General Public License v3.0 (GPL-3.0)
+
 """Build a flashable copy of the game.
 
     src/*.py  ──►  dist/*.py

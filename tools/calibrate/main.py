@@ -1,3 +1,6 @@
+# Copyright (c) 2026 TANG Jiayi, JIANG Nan, LIU Siyan, ZHOU Chengcheng
+# Licensed under the GNU General Public License v3.0 (GPL-3.0)
+
 # ============================================================
 #  Stick calibration tool (standalone; flash the game back when done)
 # ============================================================
