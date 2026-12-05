@@ -268,6 +268,7 @@ mpremote reset
 │       ├── ssd1306.py       与 src/ 相同，放这里是为了单独可用
 │       └── ssd1306_text.py  与 src/ 相同的文字模块
 ├── docs/                    背景材料
+│   ├── BUILDING.md          两个构建工具的用法，以及每个文件该放哪
 │   ├── CALIBRATION.md       一步步量板子、填 calib.py
 │   └── fsm.png              七个状态的状态机图
 ├── dist/                    tools/build.py 的产物 —— 生成物，不入库
@@ -284,8 +285,11 @@ mpremote reset
 就是精简版。
 
 ```bash
-python3 tools/build.py
+python tools/build.py
 ```
+
+每个文件该放在哪、打印出来的体积怎么读、构建失败怎么查，都写在
+[docs/BUILDING.md](docs/BUILDING.md) 里。
 
 脚本会去注释、缩短标识符，并且先编译每个产物再落盘——所以压缩出问题会在电脑
 上报错，而不是在板子上崩。产物是 `dist/main.py`、`dist/ssd1306.py` 和
@@ -298,7 +302,8 @@ mpremote cp dist/ssd1306_text.py :ssd1306_text.py
 mpremote reset
 ```
 
-加 `--plain` 则只去注释、不缩短标识符。
+`src/calib.py` 不参与构建：它是每块板自己的数据，烧一次就留在板子上。加
+`--plain` 则只去注释、不缩短标识符。
 
 ## 可调参数
 

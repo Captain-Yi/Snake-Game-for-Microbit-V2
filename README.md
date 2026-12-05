@@ -292,6 +292,7 @@ the file is missing, so the same source still runs on an uncalibrated board.
 │       ├── ssd1306.py       same driver as src/, kept so the folder is standalone
 │       └── ssd1306_text.py  same text helper as src/
 ├── docs/                    background reading
+│   ├── BUILDING.md          the two build tools, and where every file goes
 │   ├── CALIBRATION.md       step by step: measure a board, fill in calib.py
 │   └── fsm.png              the seven states, as a picture
 ├── dist/                    output of tools/build.py — generated, not tracked
@@ -309,8 +310,12 @@ leaves noticeably more room on the board and is what you would keep there day
 to day.
 
 ```bash
-python3 tools/build.py
+python tools/build.py
 ```
+
+Full details — which file has to sit where, what the printed sizes mean, and
+what to do when a build fails — are in
+[docs/BUILDING.md](docs/BUILDING.md).
 
 The script strips comments, shortens identifiers and compiles every output
 before writing it, so a broken squeeze fails on the computer instead of on the
@@ -324,7 +329,9 @@ mpremote cp dist/ssd1306_text.py :ssd1306_text.py
 mpremote reset
 ```
 
-Add `--plain` to strip comments without shortening identifiers.
+`src/calib.py` is not part of the build: it is personal to your board, and you
+copy it once by hand. Add `--plain` to strip comments without shortening
+identifiers.
 
 ## Tuning the game
 
