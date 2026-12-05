@@ -1,6 +1,6 @@
 **English** | [中文](README.zh-CN.md)
 
-# Snake Game on micro:bit v2 test
+# Snake Game on micro:bit v2
 
 [![MicroPython](https://img.shields.io/badge/MicroPython-v2-blue.svg)](https://micropython.org)
 [![micro:bit v2](https://img.shields.io/badge/micro%3Abit-v2-green.svg)](https://microbit.org)
