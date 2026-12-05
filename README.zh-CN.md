@@ -118,17 +118,20 @@
 - **两块 SSD1306 128 × 64 OLED 屏**（I2C，地址 `0x3C` 与 `0x3D`）
 - 2 节 AAA 电池装在电池盒里，或者 USB 供电
 - 一根 USB **数据线**（只能充电的线插上不会出现盘符）
-- 电脑上装 Python 3 和 `mpremote`：`pip install mpremote`
+- **Chrome 或 Edge**，网页编辑器要用 WebUSB（Firefox、Safari 不支持）
 
-### 1. 给板子装 MicroPython
+### 1. 用网页编辑器刷入
 
-新 micro:bit 出厂是 MakeCode 固件，不能直接执行 `.py` 文件。到
-<https://micropython.org/download/MICROBIT/> 下载 **micro:bit v2** 的固件，把
-`.hex` 拖到 `MICROBIT` 盘上，等板子重启。重启后盘里是空的，这是正常的。
+不用下载固件，也不用装任何软件。用 **Chrome 或 Edge** 打开
+<https://python.microbit.org/>（编辑器通过 WebUSB 直接连板子），插上 USB
+**数据线**，点 **Connect** 连上板子。
 
-```bash
-mpremote            # 能列出板子就说明 MicroPython 在跑；没有任何输出就是没装好
-```
+点一次 **Send to micro:bit**：编辑器会把 MicroPython 运行环境和你的程序一起
+写进板子，所以刚拆封的板子不需要任何额外准备。如果按钮是灰的，通常是浏览器
+不是 Chromium 内核，或者用的是只能充电的线。
+
+> 这条路不走「我的电脑里出现 MICROBIT 盘」那套流程。想拖 `.hex` 文件的话，
+> 编辑器的 **Save** 菜单仍然可以导出。
 
 ### 2. 接好硬件
 
@@ -136,35 +139,48 @@ mpremote            # 能列出板子就说明 MicroPython 在跑；没有任何
 I2C 接口上；最后接电源。两块屏共用 SDA = P19、SCL = P20，只有地址不同，
 详见 [引脚分配](#引脚分配)。
 
-### 3. 把游戏拷到板子上
+### 3. 把游戏放到板子上
 
 板子上电后执行的是 `main.py`，而它按**文件名**导入另外两个驱动，所以三个
-文件必须都放在板子文件系统的**根目录**，且名字必须完全一致：
+文件都必须以完全一致的名字出现在板子上：
 
-| 仓库里的文件 | 板子上的名字 | 说明 |
+| 仓库里的文件 | 板子上的名字 | 怎么放 |
 | --- | --- | --- |
-| `src/main.py` | `main.py` | 可读版游戏本体 |
-| `src/ssd1306.py` | `ssd1306.py` | I2C 驱动 —— 游戏和测量工具都要用 |
-| `src/ssd1306_text.py` | `ssd1306_text.py` | 5 × 5 文字 —— 游戏和测量工具都要用 |
+| `src/main.py` | `main.py` | 可读版游戏，直接粘进编辑器 |
+| `src/ssd1306.py` | `ssd1306.py` | I2C 驱动，加进板子的文件系统 |
+| `src/ssd1306_text.py` | `ssd1306_text.py` | 5 × 5 文字，加进板子的文件系统 |
 | `src/calib.example.py` | `calib.py` | 可选，按板子填数值，见 [摇杆校准](#摇杆校准) |
 | `tools/calibrate/*.py` | 同上三个名字 | 测量工具，会覆盖游戏 |
 | `dist/*.py` | 同上三个名字 | 精简版，会覆盖可读版 |
 
+**程序：** 打开 `src/main.py`，把内容粘进编辑器，点 **Send to micro:bit**。
+游戏本体到这里就装好了。
+
+**驱动：** 打开编辑器菜单里的 **Load/Save → Files**，把 `ssd1306.py` 和
+`ssd1306_text.py` 拖进列表（或点 *Add a file to the filesystem* 选择文件）。
+文件会直接写进板子，状态栏会显示剩余空间。再点一次 **Send to micro:bit**，
+让板子带着这两个模块重启。
+
+**应该看到什么：** 一声短促的开机音，A 屏出现主菜单，B 屏是计分面板。推一下
+摇杆往上就能开始单人局。
+
+> 板子上永远只有一个 `main.py`：游戏、测量工具、精简版都用这个名字，装其中
+> 一个就会覆盖另一个；两个驱动不受影响，会一直留在板子上。
+
+<details>
+<summary>更喜欢命令行？</summary>
+
+电脑上有 Python 3 和 `mpremote`（`pip install mpremote`）时，也可以不用浏览器
+直接拷这三个文件：
+
 ```bash
-pip install mpremote                    # 只需装一次
 mpremote cp src/main.py :main.py
 mpremote cp src/ssd1306.py :ssd1306.py
 mpremote cp src/ssd1306_text.py :ssd1306_text.py
 mpremote reset
 ```
 
-把这三个文件直接拖到 `MICROBIT` 盘上，效果一样。
-
-**应该看到什么：** 一声短促的开机音，A 屏出现主菜单，B 屏是计分面板。推一下
-摇杆往上就能开始单人局。
-
-> 板子上永远只有一个 `main.py`。游戏、测量工具、精简版都用这个名字，所以
-> 拷其中一个就会覆盖另一个。
+</details>
 
 ## 摇杆校准
 
@@ -179,7 +195,12 @@ mpremote reset
 
 ### 运行测量工具
 
-工具和游戏用同样的三个文件名，所以「安装」就是把它覆盖上去：
+工具和游戏用同样的三个文件名，所以它就是把游戏换掉：把
+`tools/calibrate/main.py` 粘进编辑器，点 **Send to micro:bit**。板子上已有的两个
+驱动会继续用——文件夹里另带一份驱动，只是为了让这个工具能单独刷。
+
+<details>
+<summary>更喜欢命令行？</summary>
 
 ```bash
 mpremote cp tools/calibrate/main.py :main.py
@@ -187,6 +208,8 @@ mpremote cp tools/calibrate/ssd1306.py :ssd1306.py
 mpremote cp tools/calibrate/ssd1306_text.py :ssd1306_text.py
 mpremote reset
 ```
+
+</details>
 
 1. 前 3 秒 B 屏显示 `1 KEEP STILL`，手离开摇杆。
 2. 之后显示 `2 PUSH ROUND`：把摇杆慢慢推满一整圈，让工具看到量程的各个角。
@@ -196,9 +219,7 @@ mpremote reset
 
 ### 填写 calib.py
 
-```bash
-cp src/calib.example.py calib.py     # 然后改这五个值
-```
+把 `src/calib.example.py` 复制成 `calib.py`，然后改这五个值。
 
 ```python
 # calib.py
@@ -209,13 +230,19 @@ XF = 0        # 1 = X 轴反向（十字走反方向）
 YF = 1        # 1 = Y 轴反向
 ```
 
-和游戏一起传到板子上：
+用 **Load/Save → Files** 放到板子上、和 `main.py` 摆在一起，再点一次
+**Send to micro:bit**。在编辑器里把它当成项目文件加进去也可以。
+
+<details>
+<summary>更喜欢命令行？</summary>
 
 ```bash
 mpremote cp calib.py :calib.py
 mpremote cp src/main.py :main.py
 mpremote reset
 ```
+
+</details>
 
 `main.py` 用 `try` 导入 `calib`，文件不存在时静默保留默认值，所以同一份
 源码在没校准的板子上也能跑。

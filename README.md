@@ -129,19 +129,23 @@ the board. Each step assumes the one before it.
 - the **GamePad expansion board** with the analogue stick and the D-pad
 - **two SSD1306 128 × 64 OLED panels** (I2C, addresses `0x3C` and `0x3D`)
 - 2 × AAA cells in the holder, or USB power
-- a USB **data** cable — charge-only cables show no drive
-- Python 3 and `mpremote` on the computer: `pip install mpremote`
+- a USB **data** cable — charge-only cables are the usual reason the board never appears
+- **Chrome or Edge** for the browser editor (Firefox and Safari have no WebUSB)
 
-### 1. Put MicroPython on the board
+### 1. Flash the board from the browser
 
-A new micro:bit runs MakeCode firmware and cannot execute `.py` files. Take the
-**micro:bit v2** build from <https://micropython.org/download/MICROBIT/>, drag
-the `.hex` file onto the `MICROBIT` drive and wait for the board to restart.
-The drive will look empty afterwards — that is normal.
+There is nothing to download and nothing to install. Open
+<https://python.microbit.org/> in **Chrome or Edge** — the editor talks to the
+board over WebUSB — plug the micro:bit in with a USB **data** cable and press
+**Connect**.
 
-```bash
-mpremote            # prints the board; silence means MicroPython is not running
-```
+Press **Send to micro:bit** once: the editor writes the MicroPython runtime and
+your program to the board in one go, so a board straight out of the box needs no
+other preparation. If the button is greyed out, the browser is not Chromium-based
+or the cable is charge-only.
+
+> The drive that used to appear in Explorer is not used by this route. If you
+> prefer dragging a `.hex` file, the editor's **Save** menu can still produce one.
 
 ### 2. Connect the hardware
 
@@ -150,36 +154,50 @@ you, plug both panels into the I2C header and connect power. The two panels
 share SDA = P19 and SCL = P20 and differ only in address; see
 [Pin map](#pin-map).
 
-### 3. Copy the game onto the board
+### 3. Put the game on the board
 
 The board runs `main.py` when it boots, and that file imports the two drivers
-**by name**. All three files must therefore sit in the root of the board's
-filesystem with exactly these names:
+**by name**, so all three must end up on the board with exactly these names:
 
 | File in this repository | Name on the board | Notes |
 | --- | --- | --- |
-| `src/main.py` | `main.py` | the readable game |
-| `src/ssd1306.py` | `ssd1306.py` | I2C driver — used by the game and the tool |
-| `src/ssd1306_text.py` | `ssd1306_text.py` | 5 × 5 text — used by the game and the tool |
+| `src/main.py` | `main.py` | the readable game — paste this into the editor |
+| `src/ssd1306.py` | `ssd1306.py` | I2C driver — add it to the board filesystem |
+| `src/ssd1306_text.py` | `ssd1306_text.py` | 5 × 5 text — add it to the board filesystem |
 | `src/calib.example.py` | `calib.py` | optional per-board values, see [Calibration](#calibration) |
 | `tools/calibrate/*.py` | the same three names | measuring tool; replaces the game |
 | `dist/*.py` | the same three names | trimmed build; replaces the readable copy |
 
+**Program:** open `src/main.py`, copy it into the editor and press **Send to
+micro:bit**. That is the whole game.
+
+**Drivers:** open **Load/Save → Files** in the editor's menu, drag `ssd1306.py`
+and `ssd1306_text.py` into the list (or use *Add a file to the filesystem*).
+They are written straight to the board, and the status bar shows the free space.
+Press **Send to micro:bit** once more so the board restarts with the modules in
+place.
+
+**What you should see:** a short boot jingle, the menu on screen A and the score
+panel on screen B. Push the stick up to start a single-player game.
+
+> There is only ever one `main.py` on the board. The game, the measuring tool
+> and the trimmed build share that filename, so loading one replaces the other -
+> the drivers stay where they are.
+
+<details>
+<summary>Prefer the command line?</summary>
+
+With Python 3 and `mpremote` installed (`pip install mpremote`), the same three
+files can be copied without the browser:
+
 ```bash
-pip install mpremote                    # once
 mpremote cp src/main.py :main.py
 mpremote cp src/ssd1306.py :ssd1306.py
 mpremote cp src/ssd1306_text.py :ssd1306_text.py
 mpremote reset
 ```
 
-Dragging the same three files onto the `MICROBIT` drive does the same thing.
-
-**What you should see:** a short boot jingle, the menu on screen A and the score
-panel on screen B. Push the stick up to start a single-player game.
-
-> There is only ever one `main.py` on the board. The game, the measuring tool
-> and the trimmed build share that filename, so copying one replaces the other.
+</details>
 
 ## Calibration
 
@@ -196,8 +214,13 @@ Measure a board when
 
 ### Running the measuring tool
 
-The tool uses the same three filenames as the game, so copying it over is the
-whole installation:
+The tool uses the same three filenames as the game, so it simply replaces the
+game on the board: paste `tools/calibrate/main.py` into the editor and press
+**Send to micro:bit**. The drivers already on the board keep working; the copies
+inside the folder are only there so the tool can also be flashed on its own.
+
+<details>
+<summary>Prefer the command line?</summary>
 
 ```bash
 mpremote cp tools/calibrate/main.py :main.py
@@ -205,6 +228,8 @@ mpremote cp tools/calibrate/ssd1306.py :ssd1306.py
 mpremote cp tools/calibrate/ssd1306_text.py :ssd1306_text.py
 mpremote reset
 ```
+
+</details>
 
 1. The first 3 s show `1 KEEP STILL` on screen B — take your hands off.
 2. Then `2 PUSH ROUND`: push the stick slowly around a full circle, so the tool
@@ -217,9 +242,7 @@ mpremote reset
 
 ### Filling in calib.py
 
-```bash
-cp src/calib.example.py calib.py     # then edit the five values
-```
+Copy `src/calib.example.py` to `calib.py` and edit the five values.
 
 ```python
 # calib.py
@@ -230,13 +253,19 @@ XF = 0        # 1 = X axis reversed (the cross moves the wrong way)
 YF = 1        # 1 = Y axis reversed
 ```
 
-Send it together with the game:
+Put it on the board through **Load/Save → Files**, next to `main.py`, then press
+**Send to micro:bit**. Adding it as a project file in the editor works too.
+
+<details>
+<summary>Prefer the command line?</summary>
 
 ```bash
 mpremote cp calib.py :calib.py
 mpremote cp src/main.py :main.py
 mpremote reset
 ```
+
+</details>
 
 `main.py` imports `calib` inside a `try` and silently keeps the defaults when
 the file is missing, so the same source still runs on an uncalibrated board.
